@@ -7,6 +7,7 @@ import { config } from 'dotenv';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
 import { databaseOptions } from '../../config/database.config';
+import { seedLinks } from './links.seed';
 import { seedUsers } from './users.seed';
 
 config();
@@ -24,6 +25,7 @@ async function main() {
         .map((u) => u.email)
         .join(', '),
     );
+    console.log(`✔ links do demo criados: ${await seedLinks(ds, users.demo)}`);
   } finally {
     await ds.destroy();
   }
