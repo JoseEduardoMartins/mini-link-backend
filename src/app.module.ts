@@ -11,6 +11,7 @@ import { API_MODULES, routes } from './app.routes';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { MailModule } from './modules/mail/mail.module';
+import { RedirectModule } from './modules/redirect/redirect.module';
 
 @Module({
   imports: [
@@ -26,6 +27,8 @@ import { MailModule } from './modules/mail/mail.module';
     MailModule,
     ...API_MODULES,
     RouterModule.register(routes),
+    // Por último: `GET /:code` na raiz não pode sombrear nenhuma outra rota.
+    RedirectModule,
   ],
   providers: [
     // Ordem importa: throttle → autenticação → papel.
