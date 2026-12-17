@@ -66,6 +66,7 @@ const REFERRERS = [
   null,
   null,
 ];
+const VISITORS = Array.from({ length: 400 }, (_, i) => i.toString(16).padStart(64, '0'));
 const pick = <T>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
 /** Links do usuário demo com ~30 dias de cliques falsos (para os gráficos). Idempotente. */
@@ -93,7 +94,7 @@ export async function seedLinks(ds: DataSource, owner: User): Promise<number> {
         rows.push({
           urlId: url.id,
           clickedAt: new Date(Date.now() - day * 86_400_000 - Math.random() * 86_400_000),
-          ipHash: null,
+          ipHash: pick(VISITORS),
           country,
           region: pick(REGIONS[country]),
           device: pick(DEVICES),
