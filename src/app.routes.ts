@@ -1,6 +1,8 @@
 import { Routes } from '@nestjs/core';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { QrCodeModule } from './modules/qr-code/qr-code.module';
+import { UrlModule } from './modules/url/url.module';
 import { UserModule } from './modules/user/user.module';
 
 /**
@@ -11,6 +13,6 @@ import { UserModule } from './modules/user/user.module';
  * `:code` casa com qualquer rota GET de um segmento (`health`, `links`...),
  * que perderiam o prefixo.
  */
-export const API_MODULES = [AuthModule, UserModule, HealthModule];
+export const API_MODULES = [AuthModule, UserModule, UrlModule, QrCodeModule, HealthModule];
 
 export const routes: Routes = [{ path: 'api', children: API_MODULES }];
