@@ -1,0 +1,16 @@
+import { Routes } from '@nestjs/core';
+import { AuthModule } from './modules/auth/auth.module';
+import { HealthModule } from './modules/health/health.module';
+import { UserModule } from './modules/user/user.module';
+
+/**
+ * Módulos servidos sob `/api`. O redirecionamento público (`GET /:code`) fica
+ * de fora de propósito, na raiz do domínio curto.
+ *
+ * Por que não `setGlobalPrefix('api', { exclude: [':code'] })`: o padrão
+ * `:code` casa com qualquer rota GET de um segmento (`health`, `links`...),
+ * que perderiam o prefixo.
+ */
+export const API_MODULES = [AuthModule, UserModule, HealthModule];
+
+export const routes: Routes = [{ path: 'api', children: API_MODULES }];
