@@ -1,4 +1,6 @@
 import { Routes } from '@nestjs/core';
+import { AbuseReportModule } from './modules/abuse-report/abuse-report.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { ApiKeyModule } from './modules/api-key/api-key.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -26,6 +28,8 @@ export const API_MODULES = [
   AnalyticsModule,
   ApiKeyModule,
   PublicApiModule,
+  AbuseReportModule,
+  AdminModule,
   HealthModule,
 ];
 
