@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { paginated, Paginated } from '@/common/dtos/paginated';
 import { isUniqueViolation } from '@/common/helpers/pg-error.helper';
+import { PlanService } from '@/modules/plan/plan.service';
 import { User } from '@/modules/user/user.entity';
 import { generateCode, isReservedCode } from './code-generator.helper';
 import { CachedUrl, UrlCacheService } from './url-cache.service';
@@ -26,6 +27,7 @@ export class UrlService {
     @InjectRepository(Url) private readonly repo: Repository<Url>,
     private readonly cache: UrlCacheService,
     private readonly config: ConfigService,
+    private readonly plans: PlanService,
   ) {}
 
   /** URL curta completa de um código. */
@@ -41,8 +43,10 @@ export class UrlService {
   async create(user: User, dto: CreateUrlDto): Promise<Url> {
     const originalUrl = this.assertDestination(dto.originalUrl);
     const expiresAt = this.parseExpiration(dto.expiresAt);
+    const plan = await this.plans.assertCanCreateLink(user);
 
     if (dto.code) {
+      await this.plans.assertFeature(user, 'customCodes', plan);
       const availability = await this.checkCode(dto.code);
       if (availability.available === false) throw new ConflictException(availability.reason);
       return this.insert({

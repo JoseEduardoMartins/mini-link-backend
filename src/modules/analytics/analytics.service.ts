@@ -4,6 +4,7 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { paginated } from '@/common/dtos/paginated';
 import { Click } from '@/modules/click/click.entity';
 import { Url } from '@/modules/url/url.entity';
+import { PlanService } from '@/modules/plan/plan.service';
 import { UrlService } from '@/modules/url/url.service';
 import { User } from '@/modules/user/user.entity';
 import { AnalyticsQueryDto, ClickHistoryQueryDto } from './dto/analytics.dto';
@@ -51,10 +52,16 @@ export class AnalyticsService {
     @InjectRepository(Click) private readonly clicks: Repository<Click>,
     @InjectRepository(Url) private readonly urls: Repository<Url>,
     private readonly urlService: UrlService,
+    private readonly plans: PlanService,
   ) {}
 
-  async overview(user: User, query: AnalyticsQueryDto, maxDays = MAX_PERIOD_DAYS) {
-    const period = resolvePeriod(query, maxDays);
+  /** Quanto histórico o plano do usuário enxerga. */
+  private async maxDays(user: User): Promise<number> {
+    return (await this.plans.planOf(user.id)).analyticsDays ?? MAX_PERIOD_DAYS;
+  }
+
+  async overview(user: User, query: AnalyticsQueryDto) {
+    const period = resolvePeriod(query, await this.maxDays(user));
     const scope: Scope = { userId: user.id };
     const [summary, topLinks, totalLinks] = await Promise.all([
       this.summary(scope, period),
@@ -64,9 +71,9 @@ export class AnalyticsService {
     return { ...summary, totalLinks, topLinks };
   }
 
-  async forLink(user: User, urlId: string, query: AnalyticsQueryDto, maxDays = MAX_PERIOD_DAYS) {
+  async forLink(user: User, urlId: string, query: AnalyticsQueryDto) {
     const link = await this.urlService.findOwned(user, urlId);
-    const period = resolvePeriod(query, maxDays);
+    const period = resolvePeriod(query, await this.maxDays(user));
     return { link, ...(await this.summary({ urlId: link.id }, period)) };
   }
 

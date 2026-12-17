@@ -30,7 +30,11 @@ describe('UrlService', () => {
         })[key],
     ),
   };
-  const service = new UrlService(repo as any, cache, config as any);
+  const plans = {
+    assertCanCreateLink: jest.fn().mockResolvedValue({ code: 'pro', customCodes: true }),
+    assertFeature: jest.fn(),
+  };
+  const service = new UrlService(repo as any, cache, config as any, plans as any);
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -80,6 +84,17 @@ describe('UrlService', () => {
     await expect(
       service.create(user, { originalUrl: 'https://www.bloqueado.com' }),
     ).rejects.toThrow('não é permitido');
+  });
+
+  it('respeita os limites do plano (cota e código personalizado)', async () => {
+    await service.create(user, { originalUrl: 'https://exemplo.com', code: 'minha-promo' });
+    expect(plans.assertCanCreateLink).toHaveBeenCalledWith(user);
+    expect(plans.assertFeature).toHaveBeenCalledWith(user, 'customCodes', expect.anything());
+    plans.assertCanCreateLink.mockRejectedValueOnce(new Error('cota'));
+    await expect(service.create(user, { originalUrl: 'https://exemplo.com' })).rejects.toThrow(
+      'cota',
+    );
+    expect(repo.save).toHaveBeenCalledTimes(1);
   });
 
   it('só acha link do próprio dono (filtra por userId)', async () => {
