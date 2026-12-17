@@ -1,7 +1,10 @@
 import { Routes } from '@nestjs/core';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { ApiKeyModule } from './modules/api-key/api-key.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { PlanModule } from './modules/plan/plan.module';
+import { PublicApiModule } from './modules/public-api/public-api.module';
 import { QrCodeModule } from './modules/qr-code/qr-code.module';
 import { UrlModule } from './modules/url/url.module';
 import { UserModule } from './modules/user/user.module';
@@ -17,9 +20,12 @@ import { UserModule } from './modules/user/user.module';
 export const API_MODULES = [
   AuthModule,
   UserModule,
+  PlanModule,
   UrlModule,
   QrCodeModule,
   AnalyticsModule,
+  ApiKeyModule,
+  PublicApiModule,
   HealthModule,
 ];
 

@@ -53,6 +53,7 @@ async function bootstrap() {
       .setDescription('Seus links menores, suas possibilidades maiores.')
       .setVersion('1.0')
       .addBearerAuth()
+      .addApiKey({ type: 'apiKey', in: 'header', name: 'x-api-key' }, 'api-key')
       .build();
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
   }
