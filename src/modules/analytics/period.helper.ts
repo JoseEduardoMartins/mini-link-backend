@@ -64,3 +64,46 @@ export function fillSeries(
     return { date, clicks: byDay.get(date) ?? 0 };
   });
 }
+
+/** Diferença (minutos) entre o relógio do fuso e o UTC no instante dado. */
+export function tzOffsetMinutes(tz: string, at: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const asUtc = Date.UTC(
+    get('year'),
+    get('month') - 1,
+    get('day'),
+    get('hour'),
+    get('minute'),
+    get('second'),
+  );
+  return Math.round((asUtc - Math.floor(at.getTime() / 1000) * 1000) / 60_000);
+}
+
+/** Instante UTC em que o dia local (AAAA-MM-DD) começa no fuso. */
+export function startOfDayIn(day: string, tz: string): Date {
+  const midnightUtc = Date.parse(`${day}T00:00:00Z`);
+  let t = midnightUtc - tzOffsetMinutes(tz, new Date(midnightUtc)) * 60_000;
+  // Segunda passada acerta dias em que o horário de verão começa ou termina.
+  t = midnightUtc - tzOffsetMinutes(tz, new Date(t)) * 60_000;
+  return new Date(t);
+}
+
+/** Deslocamento no formato do MySQL ("-03:00"). */
+export function offsetLabel(minutes: number): string {
+  const sign = minutes < 0 ? '-' : '+';
+  const abs = Math.abs(minutes);
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0');
+  const mm = String(abs % 60).padStart(2, '0');
+  return `${sign}${hh}:${mm}`;
+}

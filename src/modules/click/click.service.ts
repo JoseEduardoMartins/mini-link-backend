@@ -57,7 +57,7 @@ export class ClickService {
       await this.urls
         .createQueryBuilder()
         .update()
-        .set({ clickCount: () => 'click_count + 1', lastClickedAt: () => 'now()' })
+        .set({ clickCount: () => 'click_count + 1', lastClickedAt: () => 'UTC_TIMESTAMP(3)' })
         .where('id = :urlId', { urlId })
         .execute();
     }

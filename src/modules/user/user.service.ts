@@ -7,7 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { EntityManager, Repository } from 'typeorm';
-import { isUniqueViolation } from '@/common/helpers/pg-error.helper';
+import { isUniqueViolation } from '@/common/helpers/db-error.helper';
 import { User, UserRole } from './user.entity';
 import { ChangePasswordDto, DeleteAccountDto, UpdateProfileDto } from './dto/user.dto';
 

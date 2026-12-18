@@ -5,7 +5,7 @@ const prod = {
   JWT_SECRET: 'x'.repeat(40),
   SHORT_BASE_URL: 'https://mini-link.onrender.com',
   FRONTEND_URL: 'https://mini-link.vercel.app',
-  DATABASE_URL: 'postgres://u:p@h/db',
+  DATABASE_URL: 'mysql://u:p@h/db',
   CLICK_HASH_SALT: 'sal',
   MAIL_TRANSPORT: 'smtp',
 };

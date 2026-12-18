@@ -5,7 +5,7 @@ import { paginated } from '@/common/dtos/paginated';
 import { AbuseReport } from '@/modules/abuse-report/abuse-report.entity';
 import { PlanService } from '@/modules/plan/plan.service';
 import { Url, UrlStatus } from '@/modules/url/url.entity';
-import { UrlService } from '@/modules/url/url.service';
+import { likeTerm, UrlService } from '@/modules/url/url.service';
 import { User, UserRole } from '@/modules/user/user.entity';
 import {
   AdminLinksQueryDto,
@@ -14,8 +14,6 @@ import {
   AdminUsersQueryDto,
   ResolveReportDto,
 } from './dto/admin.dto';
-
-const like = (term: string) => `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 @Injectable()
 export class AdminService {
@@ -32,20 +30,20 @@ export class AdminService {
   async stats() {
     const [row] = await this.ds.query(`
       SELECT
-        (SELECT COUNT(*) FROM users) AS "users",
-        (SELECT COUNT(*) FROM users WHERE is_active) AS "activeUsers",
-        (SELECT COUNT(*) FROM users WHERE created_at >= now() - interval '30 days') AS "newUsers30d",
-        (SELECT COUNT(*) FROM urls WHERE deleted_at IS NULL) AS "links",
-        (SELECT COUNT(*) FROM urls WHERE created_at >= now() - interval '30 days') AS "newLinks30d",
-        (SELECT COUNT(*) FROM urls WHERE deleted_at IS NULL AND status = 'blocked') AS "blockedLinks",
-        (SELECT COUNT(*) FROM clicks WHERE NOT is_bot) AS "clicks",
-        (SELECT COUNT(*) FROM clicks WHERE NOT is_bot AND clicked_at >= now() - interval '30 days') AS "clicks30d",
-        (SELECT COUNT(*) FROM abuse_reports WHERE status = 'open') AS "openReports"`);
+        (SELECT COUNT(*) FROM users) AS users,
+        (SELECT COUNT(*) FROM users WHERE is_active = 1) AS activeUsers,
+        (SELECT COUNT(*) FROM users WHERE created_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY) AS newUsers30d,
+        (SELECT COUNT(*) FROM urls WHERE deleted_at IS NULL) AS links,
+        (SELECT COUNT(*) FROM urls WHERE created_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY) AS newLinks30d,
+        (SELECT COUNT(*) FROM urls WHERE deleted_at IS NULL AND status = 'blocked') AS blockedLinks,
+        (SELECT COUNT(*) FROM clicks WHERE is_bot = 0) AS clicks,
+        (SELECT COUNT(*) FROM clicks WHERE is_bot = 0 AND clicked_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY) AS clicks30d,
+        (SELECT COUNT(*) FROM abuse_reports WHERE status = 'open') AS openReports`);
     const plans: { planCode: string; users: string }[] = await this.ds.query(`
-      SELECT COALESCE(s.plan_code, 'free') AS "planCode", COUNT(*) AS "users"
+      SELECT COALESCE(s.plan_code, 'free') AS planCode, COUNT(*) AS users
       FROM users u
       LEFT JOIN subscriptions s ON s.user_id = u.id AND s.status = 'active'
-        AND (s.current_period_end IS NULL OR s.current_period_end > now())
+        AND (s.current_period_end IS NULL OR s.current_period_end > UTC_TIMESTAMP(3))
       GROUP BY 1 ORDER BY 2 DESC`);
     return {
       ...Object.fromEntries(Object.entries(row).map(([k, v]) => [k, Number(v)])),
@@ -60,7 +58,7 @@ export class AdminService {
       .leftJoin(
         'subscriptions',
         's',
-        `s.user_id = u.id AND s.status = 'active' AND (s.current_period_end IS NULL OR s.current_period_end > now())`,
+        `s.user_id = u.id AND s.status = 'active' AND (s.current_period_end IS NULL OR s.current_period_end > UTC_TIMESTAMP(3))`,
       )
       .addSelect(`COALESCE(s.plan_code, 'free')`, 'plan_code')
       .addSelect(
@@ -71,8 +69,8 @@ export class AdminService {
       qb.andWhere(
         new Brackets((w) =>
           w
-            .where('u.name ILIKE :term', { term: like(query.search) })
-            .orWhere('u.email ILIKE :term'),
+            .where('LOWER(u.name) LIKE :term', { term: likeTerm(query.search) })
+            .orWhere('LOWER(u.email) LIKE :term'),
         ),
       );
     }
@@ -122,10 +120,10 @@ export class AdminService {
       qb.andWhere(
         new Brackets((w) =>
           w
-            .where('url.code ILIKE :term', { term: like(query.search) })
-            .orWhere('url.title ILIKE :term')
-            .orWhere('url.original_url ILIKE :term')
-            .orWhere('owner.email ILIKE :term'),
+            .where('LOWER(url.code) LIKE :term', { term: likeTerm(query.search) })
+            .orWhere('LOWER(url.title) LIKE :term')
+            .orWhere('LOWER(url.original_url) LIKE :term')
+            .orWhere('LOWER(owner.email) LIKE :term'),
         ),
       );
     }
@@ -162,9 +160,9 @@ export class AdminService {
       qb.andWhere(
         new Brackets((w) =>
           w
-            .where('url.code ILIKE :term', { term: like(query.search) })
-            .orWhere('url.original_url ILIKE :term')
-            .orWhere('r.details ILIKE :term'),
+            .where('LOWER(url.code) LIKE :term', { term: likeTerm(query.search) })
+            .orWhere('LOWER(url.original_url) LIKE :term')
+            .orWhere('LOWER(r.details) LIKE :term'),
         ),
       );
     }

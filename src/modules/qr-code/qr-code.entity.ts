@@ -28,6 +28,6 @@ export class QrCode {
   @Column({ type: 'int', default: 2 })
   margin: number;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'datetime', precision: 3 })
   updatedAt: Date;
 }
