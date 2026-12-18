@@ -1,5 +1,5 @@
 # Blueprint do Render: a API (que também responde os links curtos em GET /:code).
-# O banco é o Postgres do TiDB Cloud (externo); os valores com `sync: false`
+# O banco é o TiDB Cloud (MySQL, externo); os valores com `sync: false`
 # são pedidos na criação.
 services:
   - type: web
@@ -19,11 +19,11 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
-      # Postgres do TiDB Cloud: campos separados (a senha não precisa de URL-encoding).
+      # TiDB Cloud (MySQL): campos separados (a senha não precisa de URL-encoding).
       - key: DATABASE_HOST
         sync: false
       - key: DATABASE_PORT
-        value: "5432"
+        value: "4000"
       - key: DATABASE_USERNAME
         sync: false
       - key: DATABASE_PASSWORD
