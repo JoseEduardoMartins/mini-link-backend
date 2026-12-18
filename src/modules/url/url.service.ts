@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { paginated, Paginated } from '@/common/dtos/paginated';
-import { isUniqueViolation } from '@/common/helpers/pg-error.helper';
+import { isUniqueViolation } from '@/common/helpers/db-error.helper';
 import { PlanService } from '@/modules/plan/plan.service';
 import { User } from '@/modules/user/user.entity';
 import { generateCode, isReservedCode } from './code-generator.helper';
@@ -18,6 +18,10 @@ import { Url, UrlStatus } from './url.entity';
 import { CreateUrlDto, ListUrlsQueryDto, UpdateUrlDto } from './dto/url.dto';
 
 const MAX_GENERATE_ATTEMPTS = 5;
+
+/** Termo de busca para `LOWER(coluna) LIKE :term` (escapa curingas, ignora maiúsculas). */
+export const likeTerm = (search: string) =>
+  `%${search.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 export type CodeAvailability = { available: true } | { available: false; reason: string };
 
@@ -82,12 +86,12 @@ export class UrlService {
       .createQueryBuilder('url')
       .where('url.user_id = :userId', { userId: user.id });
     this.applyFilters(qb, query);
+    const sort = query.sort ?? 'createdAt';
+    const order = (query.order ?? 'desc').toUpperCase() as 'ASC' | 'DESC';
+    // O MySQL não tem NULLS LAST: links nunca clicados vão para o fim nos dois sentidos.
+    if (sort === 'lastClickedAt') qb.orderBy('url.last_clicked_at IS NULL', 'ASC');
     const [rows, total] = await qb
-      .orderBy(
-        `url.${query.sort ?? 'createdAt'}`,
-        (query.order ?? 'desc').toUpperCase() as 'ASC' | 'DESC',
-        'NULLS LAST',
-      )
+      .addOrderBy(`url.${sort}`, order)
       .addOrderBy('url.createdAt', 'DESC')
       .skip((page - 1) * limit)
       .take(limit)
@@ -106,24 +110,26 @@ export class UrlService {
     query: { search?: string; status?: string },
   ): void {
     if (query.search) {
-      const term = `%${query.search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      const term = likeTerm(query.search);
       qb.andWhere(
         new Brackets((w) =>
           w
-            .where('url.code ILIKE :term', { term })
-            .orWhere('url.title ILIKE :term', { term })
-            .orWhere('url.original_url ILIKE :term', { term }),
+            .where('LOWER(url.code) LIKE :term', { term })
+            .orWhere('LOWER(url.title) LIKE :term', { term })
+            .orWhere('LOWER(url.original_url) LIKE :term', { term }),
         ),
       );
     }
     if (query.status === 'blocked') qb.andWhere(`url.status = 'blocked'`);
     if (query.status === 'expired') {
       qb.andWhere(
-        `url.status = 'active' AND url.expires_at IS NOT NULL AND url.expires_at <= now()`,
+        `url.status = 'active' AND url.expires_at IS NOT NULL AND url.expires_at <= UTC_TIMESTAMP(3)`,
       );
     }
     if (query.status === 'active') {
-      qb.andWhere(`url.status = 'active' AND (url.expires_at IS NULL OR url.expires_at > now())`);
+      qb.andWhere(
+        `url.status = 'active' AND (url.expires_at IS NULL OR url.expires_at > UTC_TIMESTAMP(3))`,
+      );
     }
   }
 
