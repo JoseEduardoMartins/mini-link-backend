@@ -1,17 +1,20 @@
 services:
-  postgres:
-    image: postgres:16-alpine
+  mysql:
+    image: mysql:8.4
     container_name: mini-link-database
     restart: always
     environment:
-      POSTGRES_USER: mini-link
-      POSTGRES_PASSWORD: mini-link123
-      POSTGRES_DB: mini-link-database
-    # 5434 no host: 5432/5433 já são usados por outros Postgres locais.
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mini-link-database
+      MYSQL_USER: mini-link
+      MYSQL_PASSWORD: mini-link123
+    # UTC no servidor, como no TiDB Cloud; o fuso do usuário é aplicado nas consultas.
+    command: ['--default-time-zone=+00:00', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    # 3311 no host: 3306-3310 já são usados por outros MySQL locais.
     ports:
-      - '5434:5432'
+      - '3311:3306'
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
 
 volumes:
-  postgres_data:
+  mysql_data:
