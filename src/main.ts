@@ -50,7 +50,7 @@ async function bootstrap() {
     (process.env.NODE_ENV ?? 'production') !== 'production';
   if (swaggerEnabled) {
     const config = new DocumentBuilder()
-      .setTitle('Urlix API')
+      .setTitle('mini-link API')
       .setDescription('Seus links menores, suas possibilidades maiores.')
       .setVersion('1.0')
       .addBearerAuth()
@@ -61,7 +61,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || process.env.APP_PORT || 3003;
   await app.listen(port, '0.0.0.0');
-  console.log(`\n🚀 Urlix API: http://localhost:${port}/api`);
+  console.log(`\n🚀 mini-link API: http://localhost:${port}/api`);
   if (swaggerEnabled) console.log(`📚 Swagger: http://localhost:${port}/api/docs\n`);
 }
 

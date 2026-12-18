@@ -3,12 +3,17 @@ import { User, UserRole } from '../../modules/user/user.entity';
 
 export const SEED_USERS = {
   admin: {
-    name: 'Admin Urlix',
-    email: 'admin@urlix.dev',
+    name: 'Admin mini-link',
+    email: 'admin@mini-link.dev',
     password: 'admin123',
     role: UserRole.ADMIN,
   },
-  demo: { name: 'Demo Urlix', email: 'demo@urlix.dev', password: 'demo1234', role: UserRole.USER },
+  demo: {
+    name: 'Demo mini-link',
+    email: 'demo@mini-link.dev',
+    password: 'demo1234',
+    role: UserRole.USER,
+  },
 };
 
 /** Cria (ou reaproveita) os usuários do seed. Idempotente. */

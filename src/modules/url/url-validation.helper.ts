@@ -93,7 +93,7 @@ export function validateDestinationUrl(
     }
   }
   if (options.ownHosts.some((own) => matchesDomain(host, own))) {
-    return { ok: false, error: 'Não é possível encurtar um link do próprio Urlix.' };
+    return { ok: false, error: 'Não é possível encurtar um link do próprio mini-link.' };
   }
   if (options.blockedDomains.some((d) => matchesDomain(host, d))) {
     return { ok: false, error: 'Este domínio não é permitido na plataforma.' };

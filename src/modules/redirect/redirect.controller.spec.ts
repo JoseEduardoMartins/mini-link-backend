@@ -4,7 +4,7 @@ import { RedirectController } from './redirect.controller';
 describe('RedirectController', () => {
   const urls = { resolve: jest.fn() };
   const clicks = { record: jest.fn() };
-  const config = { get: jest.fn().mockReturnValue('https://app.urlix.app') };
+  const config = { get: jest.fn().mockReturnValue('https://app.mini-link.app') };
   const controller = new RedirectController(urls as any, clicks as any, config as any);
   const res = () => ({ set: jest.fn(), redirect: jest.fn() }) as any;
   const req = (method = 'GET') =>
@@ -62,7 +62,7 @@ describe('RedirectController', () => {
     await controller.redirect('abc1234', req(), r);
     expect(r.redirect).toHaveBeenCalledWith(
       302,
-      `https://app.urlix.app/link/${reason}?code=abc1234`,
+      `https://app.mini-link.app/link/${reason}?code=abc1234`,
     );
     expect(clicks.record).not.toHaveBeenCalled();
   });
@@ -71,6 +71,6 @@ describe('RedirectController', () => {
     const r = res();
     await controller.redirect('favicon.ico', req(), r);
     expect(urls.resolve).not.toHaveBeenCalled();
-    expect(r.redirect).toHaveBeenCalledWith(302, 'https://app.urlix.app/link/not-found');
+    expect(r.redirect).toHaveBeenCalledWith(302, 'https://app.mini-link.app/link/not-found');
   });
 });

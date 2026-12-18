@@ -3,8 +3,8 @@ import { checkEnv } from './env.check';
 const prod = {
   NODE_ENV: 'production',
   JWT_SECRET: 'x'.repeat(40),
-  SHORT_BASE_URL: 'https://urlix.onrender.com',
-  FRONTEND_URL: 'https://urlix.vercel.app',
+  SHORT_BASE_URL: 'https://mini-link.onrender.com',
+  FRONTEND_URL: 'https://mini-link.vercel.app',
   DATABASE_URL: 'postgres://u:p@h/db',
   CLICK_HASH_SALT: 'sal',
   MAIL_TRANSPORT: 'smtp',

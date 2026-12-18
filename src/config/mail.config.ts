@@ -3,7 +3,7 @@ import { registerAs } from '@nestjs/config';
 export default registerAs('mail', () => ({
   /** `console` só registra o e-mail no log (dev); `smtp` envia de verdade. */
   transport: (process.env.MAIL_TRANSPORT || 'console') as 'console' | 'smtp',
-  from: process.env.MAIL_FROM || 'Urlix <no-reply@urlix.app>',
+  from: process.env.MAIL_FROM || 'mini-link <no-reply@mini-link.app>',
   smtp: {
     host: process.env.SMTP_HOST,
     port: parseInt(process.env.SMTP_PORT, 10) || 587,
