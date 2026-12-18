@@ -1,34 +1,34 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
+import { TABLE_OPTIONS } from '../table-options';
 
 export class Admin1797400300000 implements MigrationInterface {
   name = 'Admin1797400300000';
 
   async up(q: QueryRunner): Promise<void> {
-    await q.query(
-      `CREATE TYPE "abuse_reason" AS ENUM ('spam', 'phishing', 'malware', 'illegal', 'other')`,
-    );
-    await q.query(`CREATE TYPE "abuse_status" AS ENUM ('open', 'resolved', 'dismissed')`);
     await q.query(`
-      CREATE TABLE "abuse_reports" (
-        "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        "url_id" uuid NOT NULL REFERENCES "urls"("id") ON DELETE CASCADE,
-        "reason" "abuse_reason" NOT NULL,
-        "details" varchar(1000),
-        "reporter_email" varchar(254),
-        "status" "abuse_status" NOT NULL DEFAULT 'open',
-        "resolution_note" varchar(500),
-        "resolved_by" uuid REFERENCES "users"("id") ON DELETE SET NULL,
-        "resolved_at" timestamptz,
-        "created_at" timestamptz NOT NULL DEFAULT now()
-      )`);
-    await q.query(
-      `CREATE INDEX "idx_abuse_reports_status_created" ON "abuse_reports" ("status", "created_at")`,
-    );
+      CREATE TABLE \`abuse_reports\` (
+        \`id\` varchar(36) NOT NULL,
+        \`url_id\` varchar(36) NOT NULL,
+        \`reason\` enum('spam', 'phishing', 'malware', 'illegal', 'other') NOT NULL,
+        \`details\` varchar(1000) NULL,
+        \`reporter_email\` varchar(254) NULL,
+        \`status\` enum('open', 'resolved', 'dismissed') NOT NULL DEFAULT 'open',
+        \`resolution_note\` varchar(500) NULL,
+        \`resolved_by\` varchar(36) NULL,
+        \`resolved_at\` datetime(3) NULL,
+        \`created_at\` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+        PRIMARY KEY (\`id\`),
+        KEY \`idx_abuse_reports_status_created\` (\`status\`, \`created_at\`),
+        KEY \`idx_abuse_reports_url\` (\`url_id\`),
+        KEY \`idx_abuse_reports_resolved_by\` (\`resolved_by\`),
+        CONSTRAINT \`fk_abuse_reports_url\` FOREIGN KEY (\`url_id\`)
+          REFERENCES \`urls\` (\`id\`) ON DELETE CASCADE,
+        CONSTRAINT \`fk_abuse_reports_resolved_by\` FOREIGN KEY (\`resolved_by\`)
+          REFERENCES \`users\` (\`id\`) ON DELETE SET NULL
+      ) ${TABLE_OPTIONS}`);
   }
 
   async down(q: QueryRunner): Promise<void> {
-    await q.query(`DROP TABLE "abuse_reports"`);
-    await q.query(`DROP TYPE "abuse_status"`);
-    await q.query(`DROP TYPE "abuse_reason"`);
+    await q.query('DROP TABLE `abuse_reports`');
   }
 }
