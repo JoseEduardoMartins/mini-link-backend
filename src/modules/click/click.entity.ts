@@ -18,7 +18,12 @@ export class Click {
   @JoinColumn({ name: 'url_id' })
   url?: Url;
 
-  @Column({ name: 'clicked_at', type: 'timestamptz', default: () => 'now()' })
+  @Column({
+    name: 'clicked_at',
+    type: 'datetime',
+    precision: 3,
+    default: () => 'CURRENT_TIMESTAMP(3)',
+  })
   clickedAt: Date;
 
   @Column({ name: 'ip_hash', type: 'varchar', length: 64, nullable: true })

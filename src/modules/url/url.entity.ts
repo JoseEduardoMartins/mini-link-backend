@@ -52,7 +52,7 @@ export class Url {
   isCustom: boolean;
 
   @ApiPropertyOptional()
-  @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'expires_at', type: 'datetime', precision: 3, nullable: true })
   expiresAt: Date | null;
 
   @ApiProperty({ enum: UrlStatus })
@@ -69,19 +69,19 @@ export class Url {
   clickCount: number;
 
   @ApiPropertyOptional()
-  @Column({ name: 'last_clicked_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'last_clicked_at', type: 'datetime', precision: 3, nullable: true })
   lastClickedAt: Date | null;
 
   @ApiProperty()
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
   createdAt: Date;
 
   @ApiProperty()
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'datetime', precision: 3 })
   updatedAt: Date;
 
   @Exclude()
-  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz' })
+  @DeleteDateColumn({ name: 'deleted_at', type: 'datetime', precision: 3 })
   deletedAt: Date | null;
 
   /** URL curta completa (calculada, não é coluna). */

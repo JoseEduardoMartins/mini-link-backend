@@ -51,12 +51,12 @@ export class Subscription {
   status: SubscriptionStatus;
 
   @ApiPropertyOptional()
-  @Column({ name: 'current_period_end', type: 'timestamptz', nullable: true })
+  @Column({ name: 'current_period_end', type: 'datetime', precision: 3, nullable: true })
   currentPeriodEnd: Date | null;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'datetime', precision: 3 })
   updatedAt: Date;
 }
