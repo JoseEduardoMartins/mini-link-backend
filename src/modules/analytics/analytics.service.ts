@@ -8,7 +8,16 @@ import { PlanService } from '@/modules/plan/plan.service';
 import { UrlService } from '@/modules/url/url.service';
 import { User } from '@/modules/user/user.entity';
 import { AnalyticsQueryDto, ClickHistoryQueryDto } from './dto/analytics.dto';
-import { fillSeries, MAX_PERIOD_DAYS, Period, resolvePeriod } from './period.helper';
+import {
+  addDays,
+  fillSeries,
+  MAX_PERIOD_DAYS,
+  offsetLabel,
+  Period,
+  resolvePeriod,
+  startOfDayIn,
+  tzOffsetMinutes,
+} from './period.helper';
 
 export interface BreakdownItem {
   /** null = não identificado */
@@ -41,6 +50,13 @@ const BREAKDOWN_COLUMNS: Record<keyof Breakdowns, string> = {
   referrers: 'c.referrer_host',
 };
 const BREAKDOWN_LIMIT = 10;
+
+/**
+ * Data local do clique. CONVERT_TZ com o nome do fuso acerta o horário de
+ * verão; se o banco não tiver as tabelas de fuso (devolve NULL), cai no
+ * deslocamento fixo do fim do período.
+ */
+const LOCAL_DAY = `DATE(COALESCE(CONVERT_TZ(c.clicked_at, '+00:00', :tz), CONVERT_TZ(c.clicked_at, '+00:00', :tzOffset)))`;
 
 /**
  * Métricas de acesso. Robôs são gravados mas ficam fora de todos os números.
@@ -105,10 +121,10 @@ export class AnalyticsService {
     const [totals, seriesRows, ...breakdowns] = await Promise.all([
       this.base(scope, period)
         .select('COUNT(*)', 'clicks')
-        .addSelect(`COUNT(DISTINCT (c.ip_hash, (c.clicked_at AT TIME ZONE :tz)::date))`, 'visitors')
+        .addSelect(`COUNT(DISTINCT c.ip_hash, ${LOCAL_DAY})`, 'visitors')
         .getRawOne<{ clicks: string; visitors: string }>(),
       this.base(scope, period)
-        .select(`to_char((c.clicked_at AT TIME ZONE :tz)::date, 'YYYY-MM-DD')`, 'day')
+        .select(`DATE_FORMAT(${LOCAL_DAY}, '%Y-%m-%d')`, 'day')
         .addSelect('COUNT(*)', 'clicks')
         .groupBy('day')
         .getRawMany<{ day: string; clicks: string }>(),
@@ -135,6 +151,9 @@ export class AnalyticsService {
       .addSelect('u.original_url', 'originalUrl')
       .addSelect('COUNT(*)', 'clicks')
       .groupBy('u.id')
+      .addGroupBy('u.code')
+      .addGroupBy('u.title')
+      .addGroupBy('u.original_url')
       .orderBy('clicks', 'DESC')
       .limit(5)
       .getRawMany<{
@@ -167,10 +186,13 @@ export class AnalyticsService {
     const qb = this.clicks
       .createQueryBuilder('c')
       .innerJoin('c.url', 'u')
-      .where('c.is_bot = false')
-      .andWhere(`c.clicked_at >= (CAST(:from AS date)::timestamp AT TIME ZONE :tz)`)
-      .andWhere(`c.clicked_at < ((CAST(:to AS date) + 1)::timestamp AT TIME ZONE :tz)`)
-      .setParameters({ from: period.from, to: period.to, tz: period.tz });
+      .where('c.is_bot = 0')
+      .andWhere('c.clicked_at >= :from', { from: startOfDayIn(period.from, period.tz) })
+      .andWhere('c.clicked_at < :until', { until: startOfDayIn(addDays(period.to, 1), period.tz) })
+      .setParameters({
+        tz: period.tz,
+        tzOffset: offsetLabel(tzOffsetMinutes(period.tz, startOfDayIn(period.to, period.tz))),
+      });
     if ('urlId' in scope) qb.andWhere('c.url_id = :urlId', { urlId: scope.urlId });
     else qb.andWhere('u.user_id = :userId', { userId: scope.userId });
     return qb;
