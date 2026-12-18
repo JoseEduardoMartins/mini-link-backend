@@ -1,17 +1,9 @@
-# Blueprint do Render: Postgres + API (que também responde os links curtos em GET /:code).
-# Em "New > Blueprint", aponte para este repositório. Os valores com `sync: false`
+# Blueprint do Render: a API (que também responde os links curtos em GET /:code).
+# O banco é o Postgres do TiDB Cloud (externo); os valores com `sync: false`
 # são pedidos na criação.
-databases:
-  - name: urlix-db
-    plan: free
-    region: oregon
-    databaseName: urlix
-    user: urlix
-    postgresMajorVersion: "16"
-
 services:
   - type: web
-    name: urlix-api
+    name: mini-link-backend
     runtime: node
     plan: free
     region: oregon
@@ -27,15 +19,24 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
-      - key: DATABASE_URL
-        fromDatabase:
-          name: urlix-db
-          property: connectionString
+      # Postgres do TiDB Cloud: campos separados (a senha não precisa de URL-encoding).
+      - key: DATABASE_HOST
+        sync: false
+      - key: DATABASE_PORT
+        value: "5432"
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_NAME
+        value: mini-link-database
+      - key: DATABASE_SSL
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: CLICK_HASH_SALT
         generateValue: true
-      # URL pública desta API (ex.: https://urlix-api.onrender.com); é o domínio dos links curtos.
+      # URL pública desta API (ex.: https://mini-link-backend-az1e.onrender.com); é o domínio dos links curtos.
       - key: SHORT_BASE_URL
         sync: false
       # URL do frontend na Vercel (CORS, e-mails e páginas de link inválido).
@@ -44,7 +45,7 @@ services:
       - key: MAIL_TRANSPORT
         value: console
       - key: MAIL_FROM
-        value: Urlix <no-reply@urlix.app>
+        value: mini-link <no-reply@mini-link.app>
       # ~150 MB de RAM; cabe nos 512 MB do plano free.
       - key: GEOIP_ENABLED
         value: "true"
