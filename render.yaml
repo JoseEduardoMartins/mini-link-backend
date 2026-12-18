@@ -1,0 +1,52 @@
+# Blueprint do Render: Postgres + API (que também responde os links curtos em GET /:code).
+# Em "New > Blueprint", aponte para este repositório. Os valores com `sync: false`
+# são pedidos na criação.
+databases:
+  - name: urlix-db
+    plan: free
+    region: oregon
+    databaseName: urlix
+    user: urlix
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: urlix-api
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: commit
+    # --include=dev: com NODE_ENV=production o npm pularia o Nest CLI e o TypeScript.
+    buildCommand: npm ci --include=dev && npm run build
+    # Migrations no start (o pre-deploy command não existe no plano free).
+    startCommand: npm run migration:run:prod && npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: urlix-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLICK_HASH_SALT
+        generateValue: true
+      # URL pública desta API (ex.: https://urlix-api.onrender.com); é o domínio dos links curtos.
+      - key: SHORT_BASE_URL
+        sync: false
+      # URL do frontend na Vercel (CORS, e-mails e páginas de link inválido).
+      - key: FRONTEND_URL
+        sync: false
+      - key: MAIL_TRANSPORT
+        value: console
+      - key: MAIL_FROM
+        value: Urlix <no-reply@urlix.app>
+      # ~150 MB de RAM; cabe nos 512 MB do plano free.
+      - key: GEOIP_ENABLED
+        value: "true"
+      - key: SWAGGER_ENABLED
+        value: "false"
