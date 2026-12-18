@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mini-link-database
+    restart: always
+    environment:
+      POSTGRES_USER: urlix
+      POSTGRES_PASSWORD: urlix123
+      POSTGRES_DB: urlix
+    # 5434 no host: 5432/5433 já são usados por outros Postgres locais.
+    ports:
+      - '5434:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
