@@ -41,7 +41,7 @@ export class QrCodeController {
     res.set({
       'Content-Type': format === 'svg' ? 'image/svg+xml' : 'image/png',
       'Cache-Control': 'private, no-store',
-      'Content-Disposition': `${query.download === '1' ? 'attachment' : 'inline'}; filename="urlix-${url.code}.${format}"`,
+      'Content-Disposition': `${query.download === '1' ? 'attachment' : 'inline'}; filename="mini-link-${url.code}.${format}"`,
     });
     return new StreamableFile(typeof body === 'string' ? Buffer.from(body) : body);
   }

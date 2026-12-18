@@ -19,8 +19,8 @@ export function databaseOptions(): DataSourceOptions {
     ...base,
     host: process.env.DATABASE_HOST || 'localhost',
     port: parseInt(process.env.DATABASE_PORT, 10) || 5434,
-    username: process.env.DATABASE_USERNAME || 'urlix',
-    password: process.env.DATABASE_PASSWORD || 'urlix123',
-    database: process.env.DATABASE_NAME || 'urlix',
+    username: process.env.DATABASE_USERNAME || 'mini-link',
+    password: process.env.DATABASE_PASSWORD || 'mini-link123',
+    database: process.env.DATABASE_NAME || 'mini-link-database',
   };
 }

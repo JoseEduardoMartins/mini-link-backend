@@ -1,6 +1,6 @@
 import { MAX_URL_LENGTH, validateDestinationUrl } from './url-validation.helper';
 
-const opts = { ownHosts: ['urlix.app'], blockedDomains: ['malware.test', 'bad.example'] };
+const opts = { ownHosts: ['mini-link.app'], blockedDomains: ['malware.test', 'bad.example'] };
 const ok = (url: string) => validateDestinationUrl(url, opts).ok;
 
 describe('validateDestinationUrl', () => {
@@ -54,8 +54,8 @@ describe('validateDestinationUrl', () => {
   });
 
   it('recusa loop para a própria plataforma e domínios bloqueados', () => {
-    expect(ok('https://urlix.app/abc')).toBe(false);
-    expect(ok('https://www.urlix.app/abc')).toBe(false);
+    expect(ok('https://mini-link.app/abc')).toBe(false);
+    expect(ok('https://www.mini-link.app/abc')).toBe(false);
     expect(ok('https://malware.test/x')).toBe(false);
     expect(ok('https://cdn.bad.example/x')).toBe(false);
     expect(ok('https://notbad.example.com/x')).toBe(true);

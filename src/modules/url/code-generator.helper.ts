@@ -44,7 +44,7 @@ export const RESERVED_CODES = new Set([
   'support',
   'suporte',
   'terms',
-  'urlix',
+  'mini-link',
   'www',
 ]);
 

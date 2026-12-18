@@ -4,9 +4,9 @@ services:
     container_name: mini-link-database
     restart: always
     environment:
-      POSTGRES_USER: urlix
-      POSTGRES_PASSWORD: urlix123
-      POSTGRES_DB: urlix
+      POSTGRES_USER: mini-link
+      POSTGRES_PASSWORD: mini-link123
+      POSTGRES_DB: mini-link-database
     # 5434 no host: 5432/5433 já são usados por outros Postgres locais.
     ports:
       - '5434:5432'

@@ -4,12 +4,13 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { checkEnv } from './config/env.check';
 import { validationExceptionFactory } from './common/validation/validation-messages';
 
 async function bootstrap() {
-  if (!process.env.JWT_SECRET) {
-    throw new Error('JWT_SECRET não definido. Copie .env.example para .env.');
-  }
+  const { errors, warnings } = checkEnv();
+  warnings.forEach((w) => console.warn(`⚠️  ${w}`));
+  if (errors.length) throw new Error(`Configuração inválida:\n- ${errors.join('\n- ')}`);
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
@@ -49,7 +50,7 @@ async function bootstrap() {
     (process.env.NODE_ENV ?? 'production') !== 'production';
   if (swaggerEnabled) {
     const config = new DocumentBuilder()
-      .setTitle('Urlix API')
+      .setTitle('mini-link API')
       .setDescription('Seus links menores, suas possibilidades maiores.')
       .setVersion('1.0')
       .addBearerAuth()
@@ -60,7 +61,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || process.env.APP_PORT || 3003;
   await app.listen(port, '0.0.0.0');
-  console.log(`\n🚀 Urlix API: http://localhost:${port}/api`);
+  console.log(`\n🚀 mini-link API: http://localhost:${port}/api`);
   if (swaggerEnabled) console.log(`📚 Swagger: http://localhost:${port}/api/docs\n`);
 }
 

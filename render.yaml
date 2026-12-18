@@ -1,0 +1,53 @@
+# Blueprint do Render: a API (que também responde os links curtos em GET /:code).
+# O banco é o Postgres do TiDB Cloud (externo); os valores com `sync: false`
+# são pedidos na criação.
+services:
+  - type: web
+    name: mini-link-backend
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: commit
+    # --include=dev: com NODE_ENV=production o npm pularia o Nest CLI e o TypeScript.
+    buildCommand: npm ci --include=dev && npm run build
+    # Migrations no start (o pre-deploy command não existe no plano free).
+    startCommand: npm run migration:run:prod && npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Postgres do TiDB Cloud: campos separados (a senha não precisa de URL-encoding).
+      - key: DATABASE_HOST
+        sync: false
+      - key: DATABASE_PORT
+        value: "5432"
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_NAME
+        value: mini-link-database
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLICK_HASH_SALT
+        generateValue: true
+      # URL pública desta API (ex.: https://mini-link-backend-az1e.onrender.com); é o domínio dos links curtos.
+      - key: SHORT_BASE_URL
+        sync: false
+      # URL do frontend na Vercel (CORS, e-mails e páginas de link inválido).
+      - key: FRONTEND_URL
+        sync: false
+      - key: MAIL_TRANSPORT
+        value: console
+      - key: MAIL_FROM
+        value: mini-link <no-reply@mini-link.app>
+      # ~150 MB de RAM; cabe nos 512 MB do plano free.
+      - key: GEOIP_ENABLED
+        value: "true"
+      - key: SWAGGER_ENABLED
+        value: "false"

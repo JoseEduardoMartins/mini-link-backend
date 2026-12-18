@@ -85,6 +85,6 @@ export class Url {
   deletedAt: Date | null;
 
   /** URL curta completa (calculada, não é coluna). */
-  @ApiProperty({ example: 'https://urlix.app/aZ3k9Qx' })
+  @ApiProperty({ example: 'https://mini-link.app/aZ3k9Qx' })
   shortUrl?: string;
 }

@@ -24,8 +24,8 @@ describe('UrlService', () => {
     get: jest.fn(
       (key: string) =>
         ({
-          'app.shortBaseUrl': 'https://urlix.app',
-          'app.frontendUrl': 'https://painel.urlix.app',
+          'app.shortBaseUrl': 'https://mini-link.app',
+          'app.frontendUrl': 'https://painel.mini-link.app',
           'app.blockedDomains': ['bloqueado.com'],
         })[key],
     ),
@@ -47,7 +47,7 @@ describe('UrlService', () => {
     expect(url.code).toMatch(/^[0-9A-Za-z]{7}$/);
     expect(url.isCustom).toBe(false);
     expect(url.userId).toBe('u1');
-    expect(url.shortUrl).toBe(`https://urlix.app/${url.code}`);
+    expect(url.shortUrl).toBe(`https://mini-link.app/${url.code}`);
   });
 
   it('tenta outro código quando o gerado colide', async () => {
@@ -76,10 +76,10 @@ describe('UrlService', () => {
 
   it('recusa destino da própria plataforma ou bloqueado', async () => {
     await expect(
-      service.create(user, { originalUrl: 'https://urlix.app/abc' }),
+      service.create(user, { originalUrl: 'https://mini-link.app/abc' }),
     ).rejects.toBeInstanceOf(BadRequestException);
     await expect(
-      service.create(user, { originalUrl: 'https://painel.urlix.app/x' }),
+      service.create(user, { originalUrl: 'https://painel.mini-link.app/x' }),
     ).rejects.toBeInstanceOf(BadRequestException);
     await expect(
       service.create(user, { originalUrl: 'https://www.bloqueado.com' }),

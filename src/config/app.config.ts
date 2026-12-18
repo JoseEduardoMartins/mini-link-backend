@@ -17,7 +17,7 @@ export default registerAs('app', () => {
       .map((d) => d.trim().toLowerCase())
       .filter(Boolean),
     /** Sal do hash de IP dos cliques (cai no JWT_SECRET se não definido). */
-    clickHashSalt: process.env.CLICK_HASH_SALT || process.env.JWT_SECRET || 'urlix',
+    clickHashSalt: process.env.CLICK_HASH_SALT || process.env.JWT_SECRET || 'mini-link',
     /** Geolocalização por IP com a base local do geoip-lite (~150 MB de RAM). */
     geoipEnabled: process.env.GEOIP_ENABLED !== 'false',
   };

@@ -68,7 +68,7 @@ export class AuthService {
     try {
       await this.mail.send({
         to: user.email,
-        subject: 'Urlix — redefinição de senha',
+        subject: 'mini-link — redefinição de senha',
         text:
           `Olá, ${user.name}!\n\nPara criar uma nova senha, acesse o link abaixo ` +
           `(válido por 1 hora):\n${link}\n\nSe você não pediu a troca, ignore este e-mail.`,
