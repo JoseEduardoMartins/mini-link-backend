@@ -6,7 +6,7 @@ import { UrlService } from './url.service';
 
 const uniqueError = () => {
   const e = new QueryFailedError('INSERT', [], new Error('dup'));
-  (e as any).driverError = { code: '23505' };
+  (e as any).driverError = { code: 'ER_DUP_ENTRY', errno: 1062 };
   return e;
 };
 
