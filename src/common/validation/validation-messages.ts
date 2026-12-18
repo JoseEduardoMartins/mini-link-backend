@@ -7,6 +7,7 @@ import { BadRequestException, ValidationError } from '@nestjs/common';
 const FIELD_LABELS: Record<string, string> = {
   apiAccess: 'Acesso à API',
   bgColor: 'Cor de fundo',
+  blockLink: 'Bloquear link',
   code: 'Código',
   currentPassword: 'Senha atual',
   details: 'Detalhes',
@@ -20,6 +21,8 @@ const FIELD_LABELS: Record<string, string> = {
   margin: 'Margem',
   name: 'Nome',
   newPassword: 'Nova senha',
+  note: 'Observação',
+  order: 'Ordem',
   originalUrl: 'URL original',
   page: 'Página',
   password: 'Senha',
@@ -29,10 +32,13 @@ const FIELD_LABELS: Record<string, string> = {
   role: 'Perfil',
   search: 'Busca',
   size: 'Tamanho',
+  sort: 'Ordenação',
   status: 'Status',
   title: 'Título',
   to: 'Data final',
   token: 'Token',
+  tz: 'Fuso horário',
+  download: 'Download',
 };
 
 export function fieldLabel(property: string): string {
