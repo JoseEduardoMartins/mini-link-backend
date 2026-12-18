@@ -4,12 +4,13 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { checkEnv } from './config/env.check';
 import { validationExceptionFactory } from './common/validation/validation-messages';
 
 async function bootstrap() {
-  if (!process.env.JWT_SECRET) {
-    throw new Error('JWT_SECRET não definido. Copie .env.example para .env.');
-  }
+  const { errors, warnings } = checkEnv();
+  warnings.forEach((w) => console.warn(`⚠️  ${w}`));
+  if (errors.length) throw new Error(`Configuração inválida:\n- ${errors.join('\n- ')}`);
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
