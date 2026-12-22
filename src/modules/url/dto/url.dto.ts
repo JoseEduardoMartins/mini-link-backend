@@ -85,6 +85,13 @@ export class ListUrlsQueryDto extends ListQueryDto {
   @IsIn(URL_LIST_STATUS)
   status?: (typeof URL_LIST_STATUS)[number];
 
+  @ApiPropertyOptional({ example: 'natal-2026', description: 'Só links com esta utm_campaign' })
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  campaign?: string;
+
   @ApiPropertyOptional({ enum: URL_LIST_SORT, default: 'createdAt' })
   @IsOptional()
   @IsIn(URL_LIST_SORT)

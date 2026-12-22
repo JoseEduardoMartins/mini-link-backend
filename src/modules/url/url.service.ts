@@ -14,6 +14,7 @@ import { User } from '@/modules/user/user.entity';
 import { generateCode, isReservedCode } from './code-generator.helper';
 import { CachedUrl, UrlCacheService } from './url-cache.service';
 import { validateDestinationUrl } from './url-validation.helper';
+import { utmCampaignOf } from './utm.helper';
 import { Url, UrlStatus } from './url.entity';
 import { CreateUrlDto, ListUrlsQueryDto, UpdateUrlDto } from './dto/url.dto';
 
@@ -22,6 +23,12 @@ const MAX_GENERATE_ATTEMPTS = 5;
 /** Termo de busca para `LOWER(coluna) LIKE :term` (escapa curingas, ignora maiúsculas). */
 export const likeTerm = (search: string) =>
   `%${search.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+
+export interface CampaignSummary {
+  campaign: string;
+  links: number;
+  clicks: number;
+}
 
 export type CodeAvailability = { available: true } | { available: false; reason: string };
 
@@ -104,11 +111,33 @@ export class UrlService {
     );
   }
 
-  /** Filtros de busca/status reaproveitados pela listagem do admin. */
+  /** Campanhas (utm_campaign) dos links do usuário, para o filtro da lista. */
+  async campaigns(user: User): Promise<CampaignSummary[]> {
+    const rows: { campaign: string; links: string; clicks: string | null }[] = await this.repo
+      .createQueryBuilder('url')
+      .select('url.utm_campaign', 'campaign')
+      .addSelect('COUNT(*)', 'links')
+      .addSelect('SUM(url.click_count)', 'clicks')
+      .where('url.user_id = :userId', { userId: user.id })
+      .andWhere('url.utm_campaign IS NOT NULL')
+      .groupBy('url.utm_campaign')
+      .orderBy('links', 'DESC')
+      .addOrderBy('campaign', 'ASC')
+      .limit(100)
+      .getRawMany();
+    return rows.map((r) => ({
+      campaign: r.campaign,
+      links: Number(r.links),
+      clicks: Number(r.clicks ?? 0),
+    }));
+  }
+
+  /** Filtros de busca/status/campanha reaproveitados pela listagem do admin. */
   applyFilters(
     qb: ReturnType<Repository<Url>['createQueryBuilder']>,
-    query: { search?: string; status?: string },
+    query: { search?: string; status?: string; campaign?: string },
   ): void {
+    if (query.campaign) qb.andWhere('url.utm_campaign = :campaign', { campaign: query.campaign });
     if (query.search) {
       const term = likeTerm(query.search);
       qb.andWhere(
@@ -142,7 +171,10 @@ export class UrlService {
 
   async update(user: User, id: string, dto: UpdateUrlDto): Promise<Url> {
     const url = await this.findOwned(user, id);
-    if (dto.originalUrl !== undefined) url.originalUrl = this.assertDestination(dto.originalUrl);
+    if (dto.originalUrl !== undefined) {
+      url.originalUrl = this.assertDestination(dto.originalUrl);
+      url.utmCampaign = utmCampaignOf(url.originalUrl);
+    }
     if (dto.title !== undefined) url.title = dto.title;
     if (dto.expiresAt !== undefined) url.expiresAt = this.parseExpiration(dto.expiresAt);
     await this.repo.save(url);
@@ -194,7 +226,8 @@ export class UrlService {
 
   private async insert(data: Partial<Url>): Promise<Url> {
     try {
-      const saved = await this.repo.save(this.repo.create(data));
+      const utmCampaign = data.originalUrl ? utmCampaignOf(data.originalUrl) : null;
+      const saved = await this.repo.save(this.repo.create({ ...data, utmCampaign }));
       return this.withShortUrl(saved);
     } catch (error) {
       if (isUniqueViolation(error)) {

@@ -120,6 +120,33 @@ describe('UrlService', () => {
     expect(cache.get('abc1234')).toBeUndefined();
   });
 
+  it('guarda a campanha do destino ao criar', async () => {
+    const url = await service.create(user, {
+      originalUrl: 'https://loja.com/?utm_source=ig&utm_campaign=natal',
+    });
+    expect(url.utmCampaign).toBe('natal');
+    const plain = await service.create(user, { originalUrl: 'https://loja.com/' });
+    expect(plain.utmCampaign).toBeNull();
+  });
+
+  it('trocar o destino atualiza a campanha; editar só o nome mantém', async () => {
+    const stored = {
+      id: 'l1',
+      userId: 'u1',
+      code: 'abc1234',
+      originalUrl: 'https://a.com/?utm_campaign=velha',
+      utmCampaign: 'velha',
+    };
+    repo.findOne.mockResolvedValue(stored);
+    expect((await service.update(user, 'l1', { title: 'Novo nome' })).utmCampaign).toBe('velha');
+    const moved = await service.update(user, 'l1', {
+      originalUrl: 'https://a.com/?utm_campaign=nova',
+    });
+    expect(moved.utmCampaign).toBe('nova');
+    const cleared = await service.update(user, 'l1', { originalUrl: 'https://a.com/' });
+    expect(cleared.utmCampaign).toBeNull();
+  });
+
   it('resolve usa o cache (inclusive para código inexistente)', async () => {
     repo.findOne.mockResolvedValue(null);
     await service.resolve('nada');
