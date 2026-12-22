@@ -20,6 +20,7 @@ export enum UrlStatus {
 
 @Entity('urls')
 @Index('idx_urls_user_created', ['userId', 'createdAt'])
+@Index('idx_urls_user_campaign', ['userId', 'utmCampaign'])
 export class Url {
   @ApiProperty()
   @PrimaryGeneratedColumn('uuid')
@@ -46,6 +47,11 @@ export class Url {
   @ApiPropertyOptional()
   @Column({ type: 'varchar', length: 200, nullable: true })
   title: string | null;
+
+  /** utm_campaign do destino (espelho para o filtro; quem manda é a URL). */
+  @ApiPropertyOptional({ example: 'natal-2026' })
+  @Column({ name: 'utm_campaign', type: 'varchar', length: 200, nullable: true })
+  utmCampaign: string | null;
 
   @ApiProperty({ description: 'Código escolhido pelo usuário (true) ou gerado (false)' })
   @Column({ name: 'is_custom', default: false })

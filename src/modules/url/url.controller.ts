@@ -36,7 +36,13 @@ export class UrlController {
     return this.urls.findAll(user, query);
   }
 
-  // Antes de ':id', senão "check-code" cairia como id.
+  // Antes de ':id', senão "campaigns" e "check-code" cairiam como id.
+  @Get('campaigns')
+  @ApiOperation({ summary: 'Campanhas (utm_campaign) dos links, com total de links e cliques' })
+  campaigns(@GetUser() user: User) {
+    return this.urls.campaigns(user);
+  }
+
   @Get('check-code')
   @ApiOperation({ summary: 'Verifica se um código personalizado está livre' })
   checkCode(@Query() query: CheckCodeQueryDto) {
