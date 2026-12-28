@@ -8,7 +8,7 @@ describe('AdminService', () => {
   const admin = { id: 'a1', role: UserRole.ADMIN } as User;
   const users = { findOne: jest.fn(), save: jest.fn((x) => x), exists: jest.fn() };
   const reports = { findOne: jest.fn(), save: jest.fn((x) => x) };
-  const urlService = { setStatus: jest.fn() };
+  const urlService = { setStatus: jest.fn(), clearResolveCache: jest.fn() };
   const plans = { setPlan: jest.fn() };
   const service = new AdminService(
     {} as any,
@@ -36,6 +36,14 @@ describe('AdminService', () => {
     await expect(service.updateUser(admin, 'u2', { isActive: false })).resolves.toMatchObject({
       isActive: false,
     });
+    // Os links dele saem do ar na hora.
+    expect(urlService.clearResolveCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('mudar só o perfil não mexe no cache dos links', async () => {
+    users.findOne.mockResolvedValue({ id: 'u2', isActive: true, role: UserRole.USER });
+    await service.updateUser(admin, 'u2', { isActive: true, role: UserRole.ADMIN });
+    expect(urlService.clearResolveCache).not.toHaveBeenCalled();
   });
 
   it('trocar plano de usuário inexistente dá 404', async () => {

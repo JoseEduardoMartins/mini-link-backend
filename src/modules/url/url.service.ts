@@ -204,13 +204,34 @@ export class UrlService {
     if (cached !== undefined) return cached;
     const url = await this.repo.findOne({
       where: { code },
-      select: { id: true, originalUrl: true, status: true, expiresAt: true },
+      relations: { user: true },
+      select: {
+        id: true,
+        originalUrl: true,
+        status: true,
+        expiresAt: true,
+        user: { id: true, isActive: true },
+      },
     });
     const value: CachedUrl | null = url
-      ? { id: url.id, originalUrl: url.originalUrl, status: url.status, expiresAt: url.expiresAt }
+      ? {
+          id: url.id,
+          originalUrl: url.originalUrl,
+          status: url.status,
+          expiresAt: url.expiresAt,
+          ownerActive: url.user?.isActive ?? false,
+        }
       : null;
     this.cache.set(code, value);
     return value;
+  }
+
+  /**
+   * Esquece todas as resoluções em cache. Usado quando uma conta é ativada ou
+   * desativada: muda o destino de todos os links dela de uma vez.
+   */
+  clearResolveCache(): void {
+    this.cache.clear();
   }
 
   /** Bloqueio/desbloqueio pela moderação. */

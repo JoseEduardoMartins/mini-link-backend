@@ -115,6 +115,7 @@ describe('UrlService', () => {
       originalUrl: 'https://a.com',
       status: 'active' as any,
       expiresAt: null,
+      ownerActive: true,
     });
     await service.update(user, 'l1', { originalUrl: 'https://b.com' });
     expect(cache.get('abc1234')).toBeUndefined();
@@ -152,5 +153,19 @@ describe('UrlService', () => {
     await service.resolve('nada');
     await service.resolve('nada');
     expect(repo.findOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolve informa se o dono está ativo; limpar o cache força nova consulta', async () => {
+    repo.findOne.mockResolvedValue({
+      id: 'l1',
+      originalUrl: 'https://a.com/',
+      status: 'active',
+      expiresAt: null,
+      user: { id: 'u1', isActive: false },
+    });
+    await expect(service.resolve('abc1234')).resolves.toMatchObject({ ownerActive: false });
+    service.clearResolveCache();
+    await service.resolve('abc1234');
+    expect(repo.findOne).toHaveBeenCalledTimes(2);
   });
 });
