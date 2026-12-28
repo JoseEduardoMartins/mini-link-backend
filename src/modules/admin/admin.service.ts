@@ -96,9 +96,13 @@ export class AdminService {
     if (user.id === admin.id && (dto.isActive === false || dto.role === UserRole.USER)) {
       throw new BadRequestException('Você não pode desativar nem rebaixar a própria conta.');
     }
+    const activeChanged = dto.isActive !== undefined && dto.isActive !== user.isActive;
     if (dto.isActive !== undefined) user.isActive = dto.isActive;
     if (dto.role !== undefined) user.role = dto.role;
-    return this.users.save(user);
+    const saved = await this.users.save(user);
+    // Os links da conta saem (ou voltam) do ar na hora, sem esperar o cache vencer.
+    if (activeChanged) this.urlService.clearResolveCache();
+    return saved;
   }
 
   async setPlan(id: string, planCode: string) {

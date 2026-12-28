@@ -18,6 +18,7 @@ describe('RedirectController', () => {
       originalUrl: 'https://destino.com',
       status: UrlStatus.ACTIVE,
       expiresAt: null,
+      ownerActive: true,
     });
     const r = res();
     await controller.redirect('abc1234', req(), r);
@@ -34,6 +35,7 @@ describe('RedirectController', () => {
       originalUrl: 'https://destino.com',
       status: UrlStatus.ACTIVE,
       expiresAt: null,
+      ownerActive: true,
     });
     await controller.redirect('abc1234', req('HEAD'), res());
     expect(clicks.record).not.toHaveBeenCalled();
@@ -43,7 +45,12 @@ describe('RedirectController', () => {
     ['inexistente', null, 'not-found'],
     [
       'bloqueado',
-      { id: 'l1', originalUrl: 'x', status: UrlStatus.BLOCKED, expiresAt: null },
+      { id: 'l1', originalUrl: 'x', status: UrlStatus.BLOCKED, expiresAt: null, ownerActive: true },
+      'blocked',
+    ],
+    [
+      'de conta desativada',
+      { id: 'l1', originalUrl: 'x', status: UrlStatus.ACTIVE, expiresAt: null, ownerActive: false },
       'blocked',
     ],
     [
@@ -53,6 +60,7 @@ describe('RedirectController', () => {
         originalUrl: 'x',
         status: UrlStatus.ACTIVE,
         expiresAt: new Date(Date.now() - 1000),
+        ownerActive: true,
       },
       'expired',
     ],

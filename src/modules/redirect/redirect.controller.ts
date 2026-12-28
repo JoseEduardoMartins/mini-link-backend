@@ -37,7 +37,10 @@ export class RedirectController {
 
     const url = await this.urls.resolve(code);
     if (!url) return this.fail(res, 'not-found', code);
-    if (url.status === UrlStatus.BLOCKED) return this.fail(res, 'blocked', code);
+    // Conta desativada pela moderação: os links dela param junto.
+    if (url.status === UrlStatus.BLOCKED || !url.ownerActive) {
+      return this.fail(res, 'blocked', code);
+    }
     if (url.expiresAt && new Date(url.expiresAt).getTime() <= Date.now()) {
       return this.fail(res, 'expired', code);
     }

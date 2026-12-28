@@ -6,6 +6,8 @@ export interface CachedUrl {
   originalUrl: string;
   status: UrlStatus;
   expiresAt: Date | null;
+  /** Dono ativo. Conta desativada pela moderação tira todos os links do ar. */
+  ownerActive: boolean;
 }
 
 const TTL_MS = 60_000;
