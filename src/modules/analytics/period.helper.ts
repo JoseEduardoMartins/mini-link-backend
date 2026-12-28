@@ -29,7 +29,9 @@ export function diffDays(from: string, to: string): number {
 
 /**
  * Período do analytics. Padrão: os últimos 30 dias até hoje. `maxDays` limita
- * quanto do histórico o plano enxerga (o início é puxado para a frente).
+ * quanto do histórico o plano enxerga (o início é puxado para a frente). O fim
+ * nunca passa de hoje: sem isso, `to=9000-12-31` montava uma série de milhões
+ * de dias e travava a API.
  */
 export function resolvePeriod(
   query: { from?: string; to?: string; tz?: string },
@@ -38,7 +40,7 @@ export function resolvePeriod(
 ): Period {
   const tz = query.tz || DEFAULT_TZ;
   const today = todayIn(tz, now);
-  const to = query.to ?? today;
+  let to = query.to ?? today;
   let from = query.from ?? addDays(to, -(DEFAULT_PERIOD_DAYS - 1));
   if (
     Number.isNaN(Date.parse(`${from}T00:00:00Z`)) ||
@@ -47,6 +49,7 @@ export function resolvePeriod(
     throw new BadRequestException('Período inválido.');
   }
   if (from > to) throw new BadRequestException('A data inicial precisa ser antes da final.');
+  if (to > today) to = today;
   const earliest = addDays(today, -(Math.min(maxDays, MAX_PERIOD_DAYS) - 1));
   if (from < earliest) from = earliest;
   if (from > to) from = to;

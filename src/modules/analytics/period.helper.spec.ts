@@ -30,6 +30,21 @@ describe('period.helper', () => {
     expect(p.days).toBe(7);
   });
 
+  it('fim no futuro é puxado para hoje', () => {
+    const p = resolvePeriod({ from: '2026-12-01', to: '9999-12-31' }, 30, now);
+    expect(p).toMatchObject({ from: '2026-12-01', to: '2026-12-16', days: 16 });
+  });
+
+  it('período todo no futuro vira só hoje', () => {
+    const p = resolvePeriod({ from: '2027-01-01', to: '2027-12-31' }, 30, now);
+    expect(p).toMatchObject({ from: '2026-12-16', to: '2026-12-16', days: 1 });
+  });
+
+  it('nunca passa do teto de dias', () => {
+    const p = resolvePeriod({ from: '1900-01-01', to: '9999-12-31' }, 9999, now);
+    expect(p.days).toBe(366);
+  });
+
   it('início depois do fim dá erro', () => {
     expect(() => resolvePeriod({ from: '2026-12-10', to: '2026-12-01' }, 366, now)).toThrow();
   });
