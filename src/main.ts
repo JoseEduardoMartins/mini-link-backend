@@ -2,9 +2,11 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { checkEnv } from './config/env.check';
+import { clientIpHeader, ipFromHeader } from './common/helpers/client-ip.helper';
 import { validationExceptionFactory } from './common/validation/validation-messages';
 
 async function bootstrap() {
@@ -14,9 +16,19 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Atrás do proxy do Render/Cloudflare, req.ip vira o IP real do cliente
-  // (rate limit e analytics dependem disso).
+  // Rate limit e analytics dependem do IP do visitante. No Render, o último
+  // salto do X-Forwarded-For é um proxy (o req.ip alternava entre 3-4 IPs),
+  // então vale o IP que a Cloudflare manda em CF-Connecting-IP (ver
+  // client-ip.helper). Sem o header, fica o req.ip com 1 proxy confiável.
   app.set('trust proxy', 1);
+  const ipHeader = clientIpHeader();
+  if (ipHeader) {
+    app.use((req: Request, _res: Response, next: NextFunction) => {
+      const ip = ipFromHeader(req.headers, ipHeader);
+      if (ip) Object.defineProperty(req, 'ip', { value: ip, configurable: true });
+      next();
+    });
+  }
 
   app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }));
 
