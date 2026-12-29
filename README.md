@@ -53,4 +53,5 @@ Pontos de atenção no plano free:
 - **A API dorme após 15 min sem acesso.** O primeiro clique num link curto depois disso espera ~1 min. Para um encurtador, o plano Starter (sem hibernação) é o recomendado.
 - **Distância até o banco:** a API fica em Oregon; escolha para o TiDB a região mais próxima disponível. O redirect usa cache em memória, mas o primeiro acesso de cada link paga a distância.
 - **E-mail:** com `MAIL_TRANSPORT=console` o link de recuperação de senha só aparece no log. Para enviar de verdade, configure `MAIL_TRANSPORT=smtp` e `SMTP_*`.
+- **IP do visitante:** no Render o último proxy do `X-Forwarded-For` não é o visitante, então em produção o IP vem do header `CF-Connecting-IP` da Cloudflare (rate limit e visitantes únicos dependem dele). Se a API sair de trás da Cloudflare, ajuste `CLIENT_IP_HEADER` (ou `none`), senão o header pode ser forjado.
 - **Domínio curto:** enquanto não houver domínio próprio, os links saem como `mini-link-backend-az1e.onrender.com/<código>`. Com domínio, aponte-o para a API e troque `SHORT_BASE_URL`.
