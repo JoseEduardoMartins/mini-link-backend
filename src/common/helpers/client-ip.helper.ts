@@ -5,12 +5,12 @@ export const DEFAULT_CLIENT_IP_HEADER = 'cf-connecting-ip';
 
 /**
  * Header de onde sai o IP do visitante, ou `null` para usar só o `req.ip` do
- * Express. `CLIENT_IP_HEADER=none` desliga; em desenvolvimento fica desligado
- * por padrão (sem Cloudflare na frente, o header poderia ser forjado).
+ * Express. `CLIENT_IP_HEADER=none` desliga e vazio vale o padrão: em
+ * desenvolvimento fica desligado (sem Cloudflare na frente, o header poderia ser forjado).
  */
 export function clientIpHeader(env: NodeJS.ProcessEnv = process.env): string | null {
   const value = env.CLIENT_IP_HEADER?.trim().toLowerCase();
-  if (value === 'none' || value === '') return null;
+  if (value === 'none') return null;
   if (value) return value;
   return (env.NODE_ENV ?? 'production') === 'production' ? DEFAULT_CLIENT_IP_HEADER : null;
 }

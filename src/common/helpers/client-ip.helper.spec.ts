@@ -4,6 +4,10 @@ describe('clientIpHeader', () => {
   it('produção usa o header da Cloudflare por padrão', () => {
     expect(clientIpHeader({ NODE_ENV: 'production' })).toBe('cf-connecting-ip');
     expect(clientIpHeader({})).toBe('cf-connecting-ip');
+    // .env copiado do exemplo: variável vazia vale o padrão.
+    expect(clientIpHeader({ NODE_ENV: 'production', CLIENT_IP_HEADER: '' })).toBe(
+      'cf-connecting-ip',
+    );
   });
 
   it('desenvolvimento não confia em header nenhum', () => {
